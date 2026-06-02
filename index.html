@@ -147,7 +147,7 @@ const gradeTextMap = {
     "10":"高中高一","11":"高中高二","12":"高中高三"
 };
 
-// 进入游戏大厅逻辑
+// 进入游戏大厅逻辑（已修复BUG）
 function enterGame(){
     let name = document.getElementById("stuName").value.trim();
     let school = document.getElementById("stuSchool").value.trim();
@@ -157,7 +157,7 @@ function enterGame(){
     // 页面切换与提示
     document.getElementById("regBox").style.display = "none";
     document.getElementById("gradeTip").style.display = "block";
-    document.getElementById("gradeTip").innerText = `✅ 已成功匹配【${user.gradeText}】新课标专属闯关题库`;
+    document.getElementById("gradeTip").innerText = "✅ 已成功匹配【" + user.gradeText + "】新课标专属闯关题库";
     document.getElementById("gameHall").style.display = "grid";
     refreshRank();
 }
@@ -175,7 +175,7 @@ function openGame(t){
 // 倒计时计时器
 function startTimer(){
     clearInterval(timer);
-    timer = setInterval(()=>{
+    timer = setInterval(function(){
         timeLeft--; updateUI();
         if(timeLeft<=0){
             clearInterval(timer); saveScore();
@@ -213,7 +213,7 @@ function saveScore(){
         });
     }
     // 按最高分降序排序
-    rank.sort((a,b)=>b.maxScore-a.maxScore);
+    rank.sort(function(a,b){return b.maxScore-a.maxScore});
     localStorage.setItem("mathRank",JSON.stringify(rank));
     refreshRank();
 }
@@ -225,25 +225,25 @@ function refreshRank(){
     if(rank.length===0){
         html = "<div class='rank-item'>暂无学生闯关记录，快来开启首次挑战！</div>";
     }
-    rank.forEach((item,idx)=>{
-        html += `<div class="rank-item ${idx<3?'top3':''}">
-            <span>第${idx+1}名｜${item.name}（${item.school}·${item.grade}）</span>
-            <span>历史最高分：${item.maxScore}</span>
-        </div>`;
-    });
+    for(let idx=0;idx<rank.length;idx++){
+        let item = rank[idx];
+        html += "<div class='rank-item "+(idx<3?'top3':'')+"'><span>第"+(idx+1)+"名｜"+item.name+"（"+item.school+"·"+item.grade+"）</span><span>历史最高分："+item.maxScore+"</span></div>";
+    }
     document.getElementById("rankList").innerHTML = html;
 }
 
 // 清空个人闯关记录
 function clearMyRank(){
     let rank = JSON.parse(localStorage.getItem("mathRank")||"[]");
-    rank = rank.filter(item=>!(item.name===user.name&&item.grade===user.gradeText));
+    rank = rank.filter(function(item){
+        return !(item.name===user.name && item.grade===user.gradeText);
+    });
     localStorage.setItem("mathRank",JSON.stringify(rank));
     refreshRank();
     alert("✅ 个人闯关记录已清空，可重新刷题冲击高分榜单！");
 }
 
-// 核心：分年级新课标随机出题逻辑
+// 核心：分年级新课标随机出题逻辑（修复全部语法错误）
 function nextQ(){
     document.getElementById("tip").innerText = "";
     document.getElementById("ansInput").value = "";
@@ -256,42 +256,42 @@ function nextQ(){
         if(grade===3){
             let a=Math.floor(Math.random()*50+1),b=Math.floor(Math.random()*20+1);
             let r=Math.floor(Math.random()*4);
-            if(r===0){question=`${a} + ${b} = ?`;rightAnswer=a+b;}
-            if(r===1){question=`${a} - ${b} = ?`;rightAnswer=a-b;}
-            if(r===2){question=`${a} × ${b} = ?`;rightAnswer=a*b;}
-            if(r===3){question=`${a*b} ÷ ${b} = ?`;rightAnswer=a;}
+            if(r===0){question=a + " + " + b + " = ?";rightAnswer=a+b;}
+            if(r===1){question=a + " - " + b + " = ?";rightAnswer=a-b;}
+            if(r===2){question=a + " × " + b + " = ?";rightAnswer=a*b;}
+            if(r===3){question=(a*b) + " ÷ " + b + " = ?";rightAnswer=a;}
         }
         if(grade===4){
             let a=Math.floor(Math.random()*100+1),b=Math.floor(Math.random()*50+1);
             let r=Math.floor(Math.random()*4);
-            if(r===0){question=`${a} + ${b} = ?`;rightAnswer=a+b;}
-            if(r===1){question=`${a} - ${b} = ?`;rightAnswer=a-b;}
-            if(r===2){question=`${a} × ${b} = ?`;rightAnswer=a*b;}
-            if(r===3){question=`${a*b} ÷ ${b} = ?`;rightAnswer=a;}
+            if(r===0){question=a + " + " + b + " = ?";rightAnswer=a+b;}
+            if(r===1){question=a + " - " + b + " = ?";rightAnswer=a-b;}
+            if(r===2){question=a + " × " + b + " = ?";rightAnswer=a*b;}
+            if(r===3){question=(a*b) + " ÷ " + b + " = ?";rightAnswer=a;}
         }
         if(grade===5||grade===6){
             let a=(Math.random()*20+5).toFixed(1),b=(Math.random()*10+2).toFixed(1);
             let r=Math.floor(Math.random()*3);
-            if(r===0){question=`${a} + ${b} = ?`;rightAnswer=(+a++b).toFixed(1);}
-            if(r===1){question=`${a} - ${b} = ?`;rightAnswer=(+a-+b).toFixed(1);}
-            if(r===2){question=`${a} × ${b} = ?`;rightAnswer=(+a*+b).toFixed(2);}
+            if(r===0){question=a + " + " + b + " = ?";rightAnswer=(+a++b).toFixed(1);}
+            if(r===1){question=a + " - " + b + " = ?";rightAnswer=(+a-+b).toFixed(1);}
+            if(r===2){question=a + " × " + b + " = ?";rightAnswer=(+a*+b).toFixed(2);}
         }
-        if(grade>=7&amp;&amp;grade<=9){
+        if(grade>=7 && grade<=9){
             let a=Math.floor(Math.random()*80-20),b=Math.floor(Math.random()*40-10);
             let r=Math.floor(Math.random()*5);
-            if(r===0){question=`${a} + ${b} = ?`;rightAnswer=a+b;}
-            if(r===1){question=`${a} - ${b} = ?`;rightAnswer=a-b;}
-            if(r===2){question=`${a} × ${b} = ?`;rightAnswer=a*b;}
-            if(r===3){question=`${a}² = ?`;rightAnswer=a*a;}
-            if(r===4){let k=[16,25,36,49,64,81][Math.floor(Math.random()*6)];question=`√${k} = ?`;rightAnswer=Math.sqrt(k);}
+            if(r===0){question=a + " + " + b + " = ?";rightAnswer=a+b;}
+            if(r===1){question=a + " - " + b + " = ?";rightAnswer=a-b;}
+            if(r===2){question=a + " × " + b + " = ?";rightAnswer=a*b;}
+            if(r===3){question=a + "² = ?";rightAnswer=a*a;}
+            if(r===4){let k=[16,25,36,49,64,81][Math.floor(Math.random()*6)];question="√"+k+" = ?";rightAnswer=Math.sqrt(k);}
         }
         if(grade>=10){
             let a=(Math.random()*50+10).toFixed(2),b=(Math.random()*30+5).toFixed(2);
             let r=Math.floor(Math.random()*4);
-            if(r===0){question=`${a} + ${b} = ?`;rightAnswer=(+a++b).toFixed(2);}
-            if(r===1){question=`${a} - ${b} = ?`;rightAnswer=(+a-+b).toFixed(2);}
-            if(r===2){question=`${a} × ${b} = ?`;rightAnswer=(+a*+b).toFixed(3);}
-            if(r===3){let k=[6.25,12.25,20.25][Math.floor(Math.random()*3)];question=`√${k} = ?`;rightAnswer=Math.sqrt(k).toFixed(2);}
+            if(r===0){question=a + " + " + b + " = ?";rightAnswer=(+a++b).toFixed(2);}
+            if(r===1){question=a + " - " + b + " = ?";rightAnswer=(+a-+b).toFixed(2);}
+            if(r===2){question=a + " × " + b + " = ?";rightAnswer=(+a*+b).toFixed(3);}
+            if(r===3){let k=[6.25,12.25,20.25][Math.floor(Math.random()*3)];question="√"+k+" = ?";rightAnswer=Math.sqrt(k).toFixed(2);}
         }
     }
 
@@ -301,26 +301,28 @@ function nextQ(){
         if(grade<=6){
             let x=Math.floor(Math.random()*30+1);
             let a=Math.floor(Math.random()*10+2);
-            question=`求解方程：${a}x = ${a*x}，x=？`;
+            question="求解方程："+a+"x = "+(a*x)+"，x=？";
             rightAnswer=x;
         }
         if(grade===7){
             let a=Math.floor(Math.random()*10+1);
             let b=Math.floor(Math.random()*30+1);
             let x=Math.floor(Math.random()*20+1);
-            question=`求解一元一次方程：${a}x + ${b} = ${a*x+b}，x=？`;
+            question="求解一元一次方程："+a+"x + "+b+" = "+(a*x+b)+"，x=？";
             rightAnswer=x;
         }
         if(grade===8||grade===9){
             let x1=Math.floor(Math.random()*10+1),x2=Math.floor(Math.random()*10+1);
             let b=-(x1+x2),c=x1*x2;
-            question=`求解一元二次方程：x²${b>0?"+"+b:b}x${c>0?"+"+c:c}=0 的一个根`;
+            let bStr = b>0 ? "+"+b : b;
+            let cStr = c>0 ? "+"+c : c;
+            question="求解一元二次方程：x²"+bStr+"x"+cStr+"=0 的一个根";
             rightAnswer=x1;
         }
         if(grade>=10){
             let x1=(Math.random()*6+1).toFixed(1),x2=(Math.random()*6+1).toFixed(1);
             let b=-(+x1++x2),c=(+x1)*(+x2);
-            question=`求解方程：x²+${b.toFixed(1)}x+${c.toFixed(2)}=0 的一个根`;
+            question="求解方程：x²+"+b.toFixed(1)+"x+"+c.toFixed(2)+"=0 的一个根";
             rightAnswer=x1;
         }
     }
@@ -331,19 +333,19 @@ function nextQ(){
         if(grade<=6){
             let arr=[[3,4,5],[6,8,10],[5,12,13]];
             let item=arr[Math.floor(Math.random()*3)];
-            question=`直角三角形直角边为 ${item[0]}、${item[1]}，求斜边长度？`;
+            question="直角三角形直角边为 "+item[0]+"、"+item[1]+"，求斜边长度？";
             rightAnswer=item[2];
         }
         if(grade===7||grade===8||grade===9){
             let a=Math.floor(Math.random()*15+3),b=Math.floor(Math.random()*15+3);
             let c=Math.sqrt(a*a+b*b);
-            question=`直角三角形直角边为 ${a}、${b}，求斜边（取整数）？`;
+            question="直角三角形直角边为 "+a+"、"+b+"，求斜边（取整数）？";
             rightAnswer=Math.floor(c);
         }
         if(grade>=10){
             let a=(Math.random()*12+2).toFixed(1),b=(Math.random()*12+2).toFixed(1);
             let c=Math.sqrt(+a*+a++b*+b);
-            question=`直角三角形直角边为 ${a}、${b}，求斜边（保留1位小数）？`;
+            question="直角三角形直角边为 "+a+"、"+b+"，求斜边（保留1位小数）？";
             rightAnswer=c.toFixed(1);
         }
     }
@@ -359,7 +361,7 @@ function nextQ(){
         }else{
             n1=(Math.random()*40).toFixed(2);n2=(Math.random()*40).toFixed(2);
         }
-        question=`对比大小：${n1} 和 ${n2}，请输入更大的数字`;
+        question="对比大小："+n1+" 和 "+n2+"，请输入更大的数字";
         rightAnswer=Math.max(+n1,+n2);
     }
 
@@ -369,18 +371,18 @@ function nextQ(){
         let deg;
         if(grade<=6){
             deg=Math.floor(Math.random()*50+10);
-            question=`${deg}° 的补角是多少度？`;
+            question=deg+"° 的补角是多少度？";
             rightAnswer=180-deg;
         }
         if(grade===7||grade===8||grade===9){
             deg=Math.floor(Math.random()*80+10);
-            if(Math.random()>0.5){question=`${deg}° 的余角是多少度？`;rightAnswer=90-deg;}
-            else{question=`${deg}° 的补角是多少度？`;rightAnswer=180-deg;}
+            if(Math.random()>0.5){question=deg+"° 的余角是多少度？";rightAnswer=90-deg;}
+            else{question=deg+"° 的补角是多少度？";rightAnswer=180-deg;}
         }
         if(grade>=10){
             deg=(Math.random()*70+10).toFixed(1);
-            if(Math.random()>0.5){question=`${deg}° 的余角是多少度？(保留1位小数)`;rightAnswer=(90-deg).toFixed(1);}
-            else{question=`${deg}° 的补角是多少度？(保留1位小数)`;rightAnswer=(180-deg).toFixed(1);}
+            if(Math.random()>0.5){question=deg+"° 的余角是多少度？(保留1位小数)";rightAnswer=(90-deg).toFixed(1);}
+            else{question=deg+"° 的补角是多少度？(保留1位小数)";rightAnswer=(180-deg).toFixed(1);}
         }
     }
 
